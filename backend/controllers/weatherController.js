@@ -28,7 +28,8 @@ async function forecast(req, res) {
     throw ApiError.unavailable("এখন আবহাওয়ার তথ্য পাওয়া যাচ্ছে না। একটু পরে চেষ্টা করুন।", "Weather data is not available right now. Please try again shortly.");
   }
 
-  send(req, res, { data: { district, ...data, advice: adviceFor(data), source: "Open-Meteo" } });
+  const { provider, ...forecastData } = data;
+  send(req, res, { data: { district, ...forecastData, advice: adviceFor(data), source: provider || "Open-Meteo" } });
 }
 
 module.exports = { schemas, forecast };

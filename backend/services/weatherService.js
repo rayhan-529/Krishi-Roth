@@ -1,6 +1,11 @@
 /**
- * Weather forecasts for Bangladesh districts from Open-Meteo (free, no API key).
- * https://open-meteo.com — data is cached for CACHE_MINUTES per district.
+ * Weather forecasts for Bangladesh districts.
+ *   1. Open-Meteo (free, no API key)  https://open-meteo.com
+ *   2. MET Norway when Open-Meteo refuses or fails (free, no key)  https://api.met.no
+ *      Free hosts share one IP with many apps, so Open-Meteo's per-IP daily limit
+ *      can be used up by others.
+ *   3. The last good forecast (up to STALE_HOURS old) when both are down.
+ * Data is cached for CACHE_MINUTES per district.
  */
 
 /** Approximate centre (district headquarters) of each district, by districts.id. */
@@ -19,7 +24,10 @@ const DISTRICT_COORDS = {
 };
 
 const CACHE_MINUTES = 30;
+const STALE_HOURS = 12;
 const cache = new Map(); // districtId -> { at, data }
+// met.no requires an identifying User-Agent.
+const MET_USER_AGENT = "KrishiRoth/1.0 (https://github.com/rayhan-529/Krishi-Roth)";
 
 /** WMO weather codes -> [icon key, bengali, english]. */
 const WMO = [
@@ -77,10 +85,78 @@ function shape(raw) {
   };
 }
 
-async function fetchJson(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
+async function fetchJson(url, headers = {}) {
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error(`${new URL(url).host} HTTP ${response.status}`);
   return response.json();
+}
+
+// ------------------------------------------------------------ MET Norway fallback
+/** met.no symbol_code (e.g. "lightrainshowers_day") -> our WMO-like code. */
+function metCode(symbol = "") {
+  const s = symbol.replace(/_(day|night|polartwilight)$/, "");
+  if (s.includes("thunder")) return 95;
+  if (s.includes("snow") || s.includes("sleet")) return 71;
+  if (s.startsWith("heavyrain")) return 65;
+  if (s.startsWith("lightrain")) return 51;
+  if (s.includes("rain")) return 61;
+  if (s === "fog") return 45;
+  if (s === "cloudy") return 3;
+  if (s === "fair" || s === "partlycloudy") return 2;
+  return 0;
+}
+
+/** "2026-11-30T18:00:00Z" -> Bangladesh date "2026-12-01" (UTC+6). */
+const bdDate = (iso) => new Date(Date.parse(iso) + 6 * 3600 * 1000).toISOString().slice(0, 10);
+
+/** MET Norway compact forecast -> the same shape as Open-Meteo's. */
+async function fetchMetNorway([lat, lon]) {
+  const json = await fetchJson(
+    `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`,
+    { "User-Agent": MET_USER_AGENT }
+  );
+  const series = json.properties.timeseries;
+  const now = series[0];
+  const kmh = (ms) => Math.round(ms * 3.6 * 10) / 10;
+
+  const days = new Map();
+  for (const t of series) {
+    const date = bdDate(t.time);
+    const d = days.get(date) || { temps: [], wind: 0, rain: 0, codes: [] };
+    const details = t.data.instant.details;
+    d.temps.push(details.air_temperature);
+    d.wind = Math.max(d.wind, kmh(details.wind_speed));
+    const next1 = t.data.next_1_hours;
+    const next6 = t.data.next_6_hours;
+    // Hourly steps carry next_1_hours; later 6-hourly steps only next_6_hours.
+    if (next1) d.rain += next1.details?.precipitation_amount || 0;
+    else if (next6) d.rain += next6.details?.precipitation_amount || 0;
+    const symbol = (next1 || next6)?.summary?.symbol_code;
+    if (symbol) d.codes.push(metCode(symbol));
+    days.set(date, d);
+  }
+
+  const daily = [...days.entries()].slice(0, 7).map(([date, d]) => ({
+    date,
+    max: Math.max(...d.temps),
+    min: Math.min(...d.temps),
+    rain_mm: Math.round(d.rain * 10) / 10,
+    rain_chance: null, // met.no compact has no probability
+    wind_max: d.wind,
+    ...describe(d.codes.length ? Math.max(...d.codes) : 0)
+  }));
+
+  const currentSymbol = (now.data.next_1_hours || now.data.next_6_hours)?.summary?.symbol_code;
+  return {
+    current: {
+      temperature: now.data.instant.details.air_temperature,
+      humidity: now.data.instant.details.relative_humidity,
+      wind: kmh(now.data.instant.details.wind_speed),
+      ...describe(metCode(currentSymbol))
+    },
+    daily,
+    provider: "MET Norway"
+  };
 }
 
 /**
@@ -94,7 +170,20 @@ async function getForecast(districtId) {
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < CACHE_MINUTES * 60 * 1000) return hit.data;
 
-  const data = shape(await fetchJson(buildUrl([coords])));
+  let data;
+  try {
+    data = { ...shape(await fetchJson(buildUrl([coords]))), provider: "Open-Meteo" };
+  } catch (openMeteoError) {
+    console.error("[weather] Open-Meteo failed, trying MET Norway:", openMeteoError.message);
+    try {
+      data = await fetchMetNorway(coords);
+    } catch (metError) {
+      console.error("[weather] MET Norway failed:", metError.message);
+      // Both down: an older forecast is better than nothing.
+      if (hit && Date.now() - hit.at < STALE_HOURS * 3600 * 1000) return { ...hit.data, stale: true };
+      throw metError;
+    }
+  }
   cache.set(id, { at: Date.now(), data });
   return data;
 }
@@ -107,13 +196,25 @@ async function getForecasts(districtIds) {
   const ids = [...new Set(districtIds.map(Number))].filter(hasDistrict);
   const result = new Map();
   if (!ids.length) return result;
-  const json = await fetchJson(buildUrl(ids.map((id) => DISTRICT_COORDS[id])));
-  const list = Array.isArray(json) ? json : [json];
-  ids.forEach((id, i) => {
-    const data = shape(list[i]);
-    cache.set(id, { at: Date.now(), data });
-    result.set(id, data);
-  });
+  try {
+    const json = await fetchJson(buildUrl(ids.map((id) => DISTRICT_COORDS[id])));
+    const list = Array.isArray(json) ? json : [json];
+    ids.forEach((id, i) => {
+      const data = { ...shape(list[i]), provider: "Open-Meteo" };
+      cache.set(id, { at: Date.now(), data });
+      result.set(id, data);
+    });
+  } catch (error) {
+    // Fall back to one request per district (MET Norway / cache inside getForecast).
+    console.error("[weather] bulk Open-Meteo failed:", error.message);
+    for (const id of ids) {
+      try {
+        result.set(id, await getForecast(id));
+      } catch {
+        // skip this district this time
+      }
+    }
+  }
   return result;
 }
 
