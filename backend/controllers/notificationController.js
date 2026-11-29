@@ -8,10 +8,25 @@ const { getPagination, paginate } = require("../utils/pagination");
 const ApiError = require("../utils/ApiError");
 const live = require("../services/liveService");
 const { NOTIFICATION_COLUMNS } = require("../services/notificationService");
+const push = require("../services/pushService");
 
 const schemas = {
-  list: { unread_only: v.boolean().default(false), type: v.string().max(50), page: v.integer(), limit: v.integer() }
+  list: { unread_only: v.boolean().default(false), type: v.string().max(50), page: v.integer(), limit: v.integer() },
+  device: { token: v.string().required().min(20).max(255), platform: v.enum(["android", "ios", "web"]).default("android") },
+  deviceRemove: { token: v.string().required().max(255) }
 };
+
+/** The phone's FCM token, so notifications also reach the notification bar. */
+async function registerDevice(req, res) {
+  await push.registerDevice(req.user.id, req.body.token, req.body.platform);
+  send(req, res, { data: { push_enabled: push.isConfigured() } });
+}
+
+/** Called on logout so the phone stops getting this user's notifications. */
+async function unregisterDevice(req, res) {
+  await push.unregisterDevice(req.user.id, req.body.token);
+  send(req, res, { data: { removed: true } });
+}
 
 async function list(req, res) {
   const where = ["user_id = ?"];
@@ -91,4 +106,4 @@ async function remove(req, res) {
   send(req, res, { message: ["মুছে ফেলা হয়েছে।", "Deleted."] });
 }
 
-module.exports = { schemas, list, unreadCount, streamTicket, stream, markRead, markAllRead, remove };
+module.exports = { schemas, list, unreadCount, streamTicket, stream, markRead, markAllRead, remove, registerDevice, unregisterDevice };

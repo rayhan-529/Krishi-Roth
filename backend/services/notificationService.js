@@ -15,12 +15,14 @@
  * notification part of the same transaction.
  *
  * If the user has the site open, the new notification is also pushed to
- * them live (see liveService). Inside a withTransaction() the push waits
+ * them live (see liveService), and it is sent to their phones with Firebase
+ * Cloud Messaging (see pushService). Inside a withTransaction() both wait
  * until the transaction is committed, so a rolled-back notification is
  * never shown.
  */
 const db = require("../config/db");
 const live = require("./liveService");
+const push = require("./pushService");
 
 const NOTIFICATION_COLUMNS = "id, type, title, body, link, entity_type, entity_id, is_read, read_at, created_at";
 
@@ -36,10 +38,13 @@ async function pushLive(userId, notificationId) {
 }
 
 function schedulePush(conn, userId, notificationId) {
-  if (!live.isOnline(userId)) return;
-  const task = () => pushLive(userId, notificationId);
+  const task = async () => {
+    if (live.isOnline(userId)) await pushLive(userId, notificationId).catch((error) => console.error("Live notification failed:", error.message));
+    await push.pushNotification(notificationId).catch((error) => console.error("Phone push failed:", error.message));
+  };
+  if (!live.isOnline(userId) && !push.isConfigured()) return;
   if (conn && typeof conn.afterCommit === "function") conn.afterCommit(task);
-  else task().catch((error) => console.error("Live notification failed:", error.message));
+  else task();
 }
 
 async function notify(conn, userId, { type, title, body = null, link = null, entityType = null, entityId = null }) {
@@ -70,6 +75,7 @@ async function notifyMany(conn, userIds, payload) {
  * online right now. Call it after the transaction has been committed.
  */
 async function pushAnnouncement(announcementId) {
+  push.pushAnnouncementToPhones(announcementId).catch((error) => console.error("Phone push failed:", error.message));
   const online = live.onlineUserIds();
   if (!online.length) return;
   const [rows] = await db.query(

@@ -921,6 +921,21 @@ CREATE TABLE IF NOT EXISTS notifications (
   CONSTRAINT fk_notifications_announcement FOREIGN KEY (announcement_id) REFERENCES announcements (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Phones that receive push notifications (Firebase Cloud Messaging tokens).
+-- A token belongs to the last user who logged in on that phone.
+CREATE TABLE IF NOT EXISTS device_tokens (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id       INT UNSIGNED NOT NULL,
+  token         VARCHAR(255) NOT NULL,
+  platform      ENUM('android','ios','web') NOT NULL DEFAULT 'android',
+  last_seen_at  DATETIME     NULL,
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_device_tokens_token (token),
+  KEY idx_device_tokens_user (user_id),
+  CONSTRAINT fk_device_tokens_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---------------------------------------------------------------------
 -- 19. Complaints
 -- ---------------------------------------------------------------------

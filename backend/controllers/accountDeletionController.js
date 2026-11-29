@@ -126,6 +126,7 @@ async function confirm(req, res) {
     await conn.query("DELETE FROM expense_notebooks WHERE farmer_id = ?", [userId]);
     await conn.query("DELETE FROM harvests WHERE farmer_id = ?", [userId]);
     await conn.query("DELETE FROM trusted_devices WHERE user_id = ?", [userId]);
+    await conn.query("DELETE FROM device_tokens WHERE user_id = ?", [userId]);
     await conn.query("DELETE FROM auth_codes WHERE user_id = ?", [userId]);
     await conn.query("DELETE FROM user_sessions WHERE user_id = ?", [userId]);
 

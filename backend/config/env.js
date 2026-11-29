@@ -86,6 +86,12 @@ const config = {
   // account first and check the code arrives, or admins could be locked out).
   adminRequire2fa: ['1', 'true', 'yes'].includes(read('ADMIN_REQUIRE_2FA', 'false').toLowerCase()),
 
+  // Phone push notifications (Firebase Cloud Messaging). The service-account
+  // JSON as one line, or base64 of the file. Empty = push off.
+  firebase: {
+    serviceAccount: read("FIREBASE_SERVICE_ACCOUNT")
+  },
+
   // Social sign-in. Leave empty to switch a provider off.
   social: {
     googleClientId: read("GOOGLE_CLIENT_ID"),
