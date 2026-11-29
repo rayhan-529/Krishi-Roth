@@ -15,6 +15,7 @@ import Icon from '../../components/Icon'
 import PasswordChecklist from '../../components/PasswordChecklist'
 import { isStrongPassword } from '../../utils/password'
 import { SecurityCodeField } from '../../components/SecurityCode'
+import DeleteAccount from '../../components/DeleteAccount'
 
 function ProfileForm({ profile, onSaved }) {
   const { tr, setLang } = useLang()
@@ -422,6 +423,7 @@ export default function Profile() {
           <PendingReviews />
           <TwoFactorCard status={twoFactor.data} onChanged={twoFactor.reload} />
           <PasswordForm twoFactorOn={Boolean(twoFactor.data && twoFactor.data.enabled)} />
+          {profile.role !== 'admin' && <DeleteAccount />}
         </div>
       </div>
     </div>

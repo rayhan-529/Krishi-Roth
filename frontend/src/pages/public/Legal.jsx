@@ -67,11 +67,36 @@ export function Privacy() {
         <Section title={tr('আপনার অধিকার', 'Your choices')}>
           <p>
             {tr(
-              'প্রোফাইল পেজ থেকে আপনি নিজের তথ্য দেখতে ও বদলাতে পারেন। অ্যাকাউন্ট ও তথ্য মুছে ফেলতে চাইলে নিচের ইমেইলে লিখুন, আমরা 30 দিনের মধ্যে মুছে দেব।',
-              'You can view and edit your details on your profile page. To delete your account and data, email us below and we will delete it within 30 days.',
+              'প্রোফাইল পেজ থেকে আপনি নিজের তথ্য দেখতে ও বদলাতে পারেন।',
+              'You can view and edit your details on your profile page.',
             )}
           </p>
         </Section>
+
+        <section className="legal-section" id="delete-account">
+          <h2>{tr('অ্যাকাউন্ট ও তথ্য মুছে ফেলা', 'Deleting your account and data')}</h2>
+          <p>{tr('কৃষি রথ অ্যাপ বা ওয়েবসাইট, দুই জায়গা থেকেই আপনি নিজে অ্যাকাউন্ট মুছতে পারেন:', 'You can delete your account yourself, in the Krishi Roth app or on the website:')}</p>
+          <ol>
+            <li>{tr('লগইন করে প্রোফাইল পেজে যান', 'Log in and open your profile')} (<Link to="/profile">{tr('প্রোফাইল', 'Profile')}</Link>).</li>
+            <li>{tr('"আমার অ্যাকাউন্ট মুছুন" চাপুন।', 'Tap "Delete my account".')}</li>
+            <li>{tr('ইমেইল/SMS-এ আসা 6 অঙ্কের কোড দিয়ে নিশ্চিত করুন।', 'Confirm with the 6-digit code sent by email or SMS.')}</li>
+          </ol>
+          <p>
+            {tr(
+              'সাথে সাথে মুছে যায়: নাম, মোবাইল, ইমেইল, ছবি, ঠিকানা, পরিচিতি, Google/Apple লগইন সংযোগ, যাচাইয়ের ডকুমেন্ট, নোটিফিকেশন, চ্যাটবটের কথোপকথন, খরচের খাতা ও ফসলের হিসাব। আপনার ফসলের বিজ্ঞাপন, যন্ত্র ও গাড়ি সরিয়ে নেওয়া হয় এবং সব ডিভাইস থেকে লগআউট হয়।',
+              'Deleted immediately: name, mobile, email, photo, address, bio, Google/Apple sign-in links, verification documents, notifications, chatbot conversations, expense notebooks and harvest records. Your crop listings, machines and vehicles are taken down and you are logged out everywhere.',
+            )}
+          </p>
+          <p>
+            {tr(
+              'যা রাখা হয়: শেষ হওয়া লেনদেন, ওয়ালেটের হিসাব, রিভিউ ও অন্যদের সাথে পাঠানো বার্তা। এগুলো আর্থিক রেকর্ড ও অন্য ব্যবহারকারীদের জন্য দরকার, তাই আপনার নাম ছাড়া ("মুছে ফেলা অ্যাকাউন্ট" হিসেবে) রাখা হয়। ওয়ালেটে টাকা বা চলমান লেনদেন থাকলে আগে সেগুলো শেষ করতে হয়।',
+              'What is kept: finished trades, wallet records, reviews and messages sent to others. These are financial records and are needed by other users, so they are kept without your name (as "Deleted account"). If your wallet has money or a trade is still open, finish those first.',
+            )}
+          </p>
+          <p>
+            {tr('লগইন করতে না পারলে এই ইমেইলে লিখুন, আমরা 30 দিনের মধ্যে মুছে দেব', 'If you cannot log in, email us and we will delete it within 30 days')}: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+          </p>
+        </section>
 
         <Section title={tr('যোগাযোগ', 'Contact')}>
           <p>{tr('প্রশ্ন থাকলে ইমেইল করুন', 'Questions? Email us at')}: <a href={`mailto:${CONTACT}`}>{CONTACT}</a></p>

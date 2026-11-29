@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS user_sessions (
 CREATE TABLE IF NOT EXISTS auth_codes (
   id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id         INT UNSIGNED NOT NULL,
-  purpose         ENUM('password_reset','login_link','login_2fa','enable_2fa','disable_2fa','withdraw','password_change') NOT NULL,
+  purpose         ENUM('password_reset','login_link','login_2fa','enable_2fa','disable_2fa','withdraw','password_change','delete_account') NOT NULL,
   code_hash       CHAR(64)     NOT NULL,
   challenge_hash  CHAR(64)     NULL,
   attempts        TINYINT UNSIGNED NOT NULL DEFAULT 0,

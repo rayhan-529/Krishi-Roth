@@ -97,7 +97,8 @@ const PURPOSE_TEXT = {
   withdraw: ["ওয়ালেট থেকে টাকা তোলা", "Withdrawing from your wallet"],
   password_change: ["পাসওয়ার্ড পরিবর্তন", "Changing your password"],
   enable_2fa: ["টু-স্টেপ ভেরিফিকেশন চালু করা", "Turning on two-step verification"],
-  disable_2fa: ["টু-স্টেপ ভেরিফিকেশন বন্ধ করা", "Turning off two-step verification"]
+  disable_2fa: ["টু-স্টেপ ভেরিফিকেশন বন্ধ করা", "Turning off two-step verification"],
+  delete_account: ["অ্যাকাউন্ট মুছে ফেলা", "Deleting your account"]
 };
 
 /** Two-step verification code email. */
