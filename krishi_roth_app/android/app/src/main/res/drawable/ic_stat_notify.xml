@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small monochrome leaf for the status bar (push notifications). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M30,24h4v26h-4z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M32,34c-9,0 -15,-6 -15,-15 9,0 15,6 15,15zM32,30c0,-9 6,-15 15,-15 0,9 -6,15 -15,15z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M22,50h20v4h-20z" />
+</vector>

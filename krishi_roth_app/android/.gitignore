@@ -1,0 +1,19 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+**/*.jks
+
+# Firebase config (contains a Google API key). Get it again with:
+#   npx -y firebase-tools@latest apps:sdkconfig ANDROID <APP_ID> --project krishi-roth-app-bd-c7d28
+# Without it the app still builds; only push notifications are off.
+app/google-services.json
