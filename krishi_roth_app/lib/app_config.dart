@@ -18,4 +18,13 @@ class AppConfig {
     final url = _override.isNotEmpty ? _override : (kReleaseMode ? productionUrl : localUrl);
     return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
   }
+
+  /// Google sign-in: the WEB OAuth client id of the Firebase project
+  /// (krishi-roth-app-bd-c7d28). The Android OAuth client (package name + SHA-1)
+  /// lives in the same project. The server's GOOGLE_CLIENT_ID must list this id
+  /// too (next to the website's), so it accepts the app's id_token.
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_CLIENT_ID',
+    defaultValue: '384907750897-hlr200b539msl9mtsaselfj4fetgjsao.apps.googleusercontent.com',
+  );
 }

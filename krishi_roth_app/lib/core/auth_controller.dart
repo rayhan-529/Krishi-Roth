@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../app_config.dart';
 
 import 'api_client.dart';
 import 'formatting.dart';
@@ -80,6 +83,49 @@ class AuthController extends ChangeNotifier {
     return startSession(res.map);
   }
 
+  bool _googleReady = false;
+
+  /// "Continue with Google". Returns one of:
+  ///  * `{'user': ...}`    logged in
+  ///  * `{'two_factor': true}` a code is needed first (see [twoFactor])
+  ///  * `{'signup': {...}}`  no account yet: finish on the register screen
+  ///    (name, email, provider and id_token are included)
+  ///  * `null`             the user closed the Google window
+  Future<Map<String, dynamic>?> loginWithGoogle() async {
+    final google = GoogleSignIn.instance;
+    if (!_googleReady) {
+      await google.initialize(serverClientId: AppConfig.googleWebClientId);
+      _googleReady = true;
+    }
+    final String idToken;
+    try {
+      final account = await google.authenticate();
+      final token = account.authentication.idToken;
+      if (token == null) throw ApiException(_lang.tr('Google থেকে লগইন তথ্য পাওয়া যায়নি।', 'Google did not return sign-in details.'));
+      idToken = token;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return null;
+      throw ApiException(_lang.tr('Google লগইন হয়নি: ${e.description ?? e.code.name}', 'Google sign-in failed: ${e.description ?? e.code.name}'));
+    }
+
+    final device = await _deviceToken();
+    final res = await Api.post('/auth/social', {'provider': 'google', 'id_token': idToken, 'device_token': ?device});
+    final data = res.map;
+    if (toBool(data['needs_registration'])) {
+      // Sign out of Google locally so the next try can pick another account.
+      await google.signOut();
+      return {
+        'signup': {...asMap(data['profile']), 'provider': 'google', 'id_token': idToken},
+      };
+    }
+    if (toBool(data['two_factor_required'])) {
+      twoFactor = data;
+      return {'two_factor': true};
+    }
+    twoFactor = null;
+    return {'user': await startSession(data)};
+  }
+
   /// Finishes a two-step login with the 6-digit code.
   Future<Map<String, dynamic>> verifyTwoFactor(String challenge, String code, {bool rememberDevice = false}) async {
     final res = await Api.post('/auth/login/verify', {'challenge': challenge, 'code': code, 'remember_device': rememberDevice});
@@ -108,6 +154,7 @@ class AuthController extends ChangeNotifier {
     }
     await Api.setToken(null);
     user = null;
+    if (_googleReady) await GoogleSignIn.instance.signOut().catchError((_) {});
     notifyListeners();
   }
 

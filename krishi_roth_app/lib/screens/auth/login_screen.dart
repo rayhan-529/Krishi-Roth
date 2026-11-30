@@ -64,6 +64,38 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _google() async {
+    final lang = context.read<LangController>();
+    final auth = context.read<AuthController>();
+    setState(() {
+      _busy = true;
+      _error = null;
+      _errors = {};
+    });
+    try {
+      final result = await auth.loginWithGoogle();
+      if (!mounted || result == null) return; // closed the Google window
+      if (result['signup'] != null) {
+        // New person: finish the account with role, phone and district.
+        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => RegisterScreen(social: asMap(result['signup']))));
+        return;
+      }
+      if (result['two_factor'] == true && auth.twoFactor != null) {
+        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TwoFactorScreen(challenge: auth.twoFactor!)));
+        return;
+      }
+      final user = asMap(result['user']);
+      showToast(context, lang.tr('স্বাগতম, ${user['name']}!', 'Welcome, ${user['name']}!'));
+      Navigator.of(context).popUntil((r) => r.isFirst);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = lang.tr('Google লগইন হয়নি। আবার চেষ্টা করুন।', 'Google sign-in failed. Please try again.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final features = [
@@ -117,6 +149,18 @@ class _LoginScreenState extends State<LoginScreen> {
             child: _busy
                 ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                 : Text(context.tr('লগইন', 'Login')),
+          ),
+          const SizedBox(height: 12),
+          Row(children: [
+            const Expanded(child: Divider()),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(context.tr('অথবা', 'or'), style: const TextStyle(color: KColors.muted))),
+            const Expanded(child: Divider()),
+          ]),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _google,
+            icon: const Text('G', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF4285F4))),
+            label: Text(context.tr('Google দিয়ে চালিয়ে যান', 'Continue with Google')),
           ),
           const SizedBox(height: 16),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
