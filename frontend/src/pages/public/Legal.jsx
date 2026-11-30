@@ -4,7 +4,7 @@ import { useLang } from '../../context/LanguageContext'
 import { Card, PageHeader } from '../../components/ui'
 
 const CONTACT = 'krishiroth@gmail.com'
-const UPDATED = '17 November 2026'
+const UPDATED = '30 November 2026'
 
 function Section({ title, children }) {
   return (
@@ -34,6 +34,9 @@ export function Privacy() {
             <li>{tr('Google বা Apple দিয়ে লগইন করলে: শুধু আপনার নাম, ইমেইল ও একটি অ্যাকাউন্ট আইডি। আমরা আপনার Google/Apple পাসওয়ার্ড বা অন্য কোনো তথ্য পাই না।', 'If you sign in with Google or Apple: only your name, email and an account id. We never receive your Google/Apple password or any other data.')}</li>
             <li>{tr('আপনার দেওয়া কনটেন্ট: ফসলের বিজ্ঞাপন, ছবি, বার্তা, রিভিউ, খরচের হিসাব ও যাচাইয়ের ডকুমেন্ট।', 'Content you add: crop listings, photos, messages, reviews, expense records and verification documents.')}</li>
             <li>{tr('প্রযুক্তিগত তথ্য: লগইনের সময় IP ঠিকানা ও ব্রাউজারের ধরন (নিরাপত্তার জন্য)।', 'Technical data: IP address and browser type at login (for security).')}</li>
+            <li>{tr('অবস্থান (লোকেশন): শুধু আপনি নিজে চাইলে, ডেলিভারি ম্যাপে ফসল নেওয়া/পৌঁছানোর জায়গা ও ডেলিভারি চলার সময় গাড়ির লাইভ অবস্থান। অ্যাপ খোলা থাকার সময়ই নেওয়া হয়, পেছনে (background) কখনো নয়।', 'Location: only when you choose to, for the pickup/drop point on the delivery map and the live vehicle position during a delivery. Only while the app is open, never in the background.')}</li>
+            <li>{tr('নোটিফিকেশনের জন্য ফোনের একটি আইডি (Firebase Installation ID), যাতে অ্যাপ বন্ধ থাকলেও ফোনে নোটিফিকেশন পাঠানো যায়। লগআউট বা অ্যাকাউন্ট মুছলে এটি মুছে যায়।', 'A device ID for notifications (Firebase Installation ID), so notifications reach your phone when the app is closed. It is removed when you log out or delete your account.')}</li>
+            <li>{tr('ফসলের ডাক্তারে দেওয়া ছবি: শুধু রোগ চেনার জন্য এআই-এর কাছে পাঠানো হয়, আমরা ছবি সংরক্ষণ করি না।', 'Photos you give the crop doctor: sent to the AI only to identify the problem; we do not store them.')}</li>
           </ul>
         </Section>
 
@@ -51,7 +54,8 @@ export function Privacy() {
             <li>{tr('আপনার নাম, জেলা, রেটিং ও বিজ্ঞাপন সবাই দেখতে পায়।', 'Your name, district, rating and listings are public.')}</li>
             <li>{tr('মোবাইল নম্বর শুধু তখনই দেখানো হয় যখন কোনো লেনদেন বা বুকিং গৃহীত হয়।', 'Your phone number is shown to the other party only after a trade or booking is accepted.')}</li>
             <li>{tr('যাচাইয়ের ডকুমেন্ট শুধু অ্যাডমিন দেখতে পান।', 'Verification documents are visible only to administrators.')}</li>
-            <li>{tr('সেবা চালাতে আমরা বিশ্বস্ত প্রতিষ্ঠান ব্যবহার করি: ইমেইল পাঠাতে Brevo, ছবি রাখতে Cloudinary এবং লগইনে Google/Apple।', 'We use trusted providers to run the service: Brevo for email, Cloudinary for photos, and Google/Apple for sign-in.')}</li>
+            <li>{tr('ডেলিভারির অবস্থান শুধু ওই লেনদেনের ক্রেতা ও কৃষক (আর অ্যাডমিন) দেখতে পান।', 'Delivery locations are visible only to the buyer and farmer of that trade (and administrators).')}</li>
+            <li>{tr('সেবা চালাতে আমরা বিশ্বস্ত প্রতিষ্ঠান ব্যবহার করি: ইমেইল পাঠাতে Brevo, ছবি রাখতে Cloudinary, লগইনে Google/Apple, ফোনে নোটিফিকেশনে Google Firebase, এআই সহায়ক ও ফসলের ডাক্তারে Google Gemini, আর আবহাওয়ার তথ্যে Open-Meteo ও MET Norway (শুধু জেলার অবস্থান পাঠানো হয়)।', 'We use trusted providers to run the service: Brevo for email, Cloudinary for photos, Google/Apple for sign-in, Google Firebase for phone notifications, Google Gemini for the AI assistant and crop doctor, and Open-Meteo and MET Norway for weather (only the district location is sent).')}</li>
           </ul>
         </Section>
 
