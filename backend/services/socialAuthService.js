@@ -13,6 +13,8 @@ const PROVIDERS = {
   google: {
     jwks: createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs")),
     issuer: ["https://accounts.google.com", "accounts.google.com"],
+    // GOOGLE_CLIENT_ID may list several web client ids, comma separated: the website's
+    // and the Android app's (an app's Android + web client must share one Google Cloud project).
     clientId: () => config.social.googleClientId,
     label: "Google"
   },
@@ -24,8 +26,16 @@ const PROVIDERS = {
   }
 };
 
+/** "id1, id2" -> ["id1", "id2"] (a single id stays a one-item list). */
+function audiences(provider) {
+  return String(PROVIDERS[provider].clientId() || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 function isEnabled(provider) {
-  return Boolean(PROVIDERS[provider] && PROVIDERS[provider].clientId());
+  return Boolean(PROVIDERS[provider] && audiences(provider).length);
 }
 
 /**
@@ -36,7 +46,7 @@ function isEnabled(provider) {
 async function verifyIdToken(provider, idToken) {
   const p = PROVIDERS[provider];
   if (!p) throw ApiError.badRequest("অজানা লগইন পদ্ধতি।", "Unknown sign-in provider.");
-  if (!p.clientId()) {
+  if (!audiences(provider).length) {
     throw ApiError.badRequest(
       `${p.label} লগইন এখনো চালু করা হয়নি।`,
       `${p.label} sign-in is not set up on the server yet.`
@@ -45,7 +55,7 @@ async function verifyIdToken(provider, idToken) {
 
   let payload;
   try {
-    ({ payload } = await jwtVerify(idToken, p.jwks, { issuer: p.issuer, audience: p.clientId() }));
+    ({ payload } = await jwtVerify(idToken, p.jwks, { issuer: p.issuer, audience: audiences(provider) }));
   } catch {
     throw ApiError.unauthorized(`${p.label} লগইন যাচাই করা যায়নি। আবার চেষ্টা করুন।`, `Could not verify the ${p.label} sign-in. Please try again.`);
   }
