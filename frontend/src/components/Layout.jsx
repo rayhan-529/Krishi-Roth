@@ -18,12 +18,9 @@ import { Avatar, Loader } from './ui'
 import Footer from './Footer'
 import ChatWidget from './ChatWidget'
 
+/** The round Krishi Roth logo (public/logo.png). */
 export function BrandMark({ size = 34 }) {
-  return (
-    <span className="brand-mark" style={{ width: size, height: size }} aria-hidden="true">
-      <Icon name="wheat" size={Math.round(size * 0.58)} />
-    </span>
-  )
+  return <img className="brand-logo" src="/logo.png" width={size} height={size} alt="" aria-hidden="true" />
 }
 
 function Brand() {

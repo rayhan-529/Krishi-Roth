@@ -41,7 +41,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final auth = context.watch<AuthController>();
     final name = auth.user?['name']?.toString() ?? '';
     return Scaffold(
-      appBar: kAppBar(context, context.tr('কৃষি রথ', 'Krishi Roth')),
+      appBar: kAppBar(context, context.tr('কৃষি রথ', 'Krishi Roth'), showLogo: true),
       body: FetchBuilder(
         key: _key,
         fetch: () => Api.get(auth.isAdmin ? '/admin/stats' : '/dashboard'),

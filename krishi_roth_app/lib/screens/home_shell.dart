@@ -93,12 +93,8 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: KColors.green, borderRadius: BorderRadius.circular(size * 0.28), border: Border.all(color: Colors.white24, width: 2)),
-      child: Icon(Icons.agriculture_rounded, color: Colors.white, size: size * 0.6),
-    );
+    // The round Krishi Roth logo (same as the website and launcher icon).
+    return Image.asset('assets/images/logo.png', width: size, height: size, filterQuality: FilterQuality.medium);
   }
 }
 
@@ -148,8 +144,13 @@ class _HomeShellState extends State<HomeShell> {
 }
 
 /// App bar with the language switch and the notification bell.
-PreferredSizeWidget kAppBar(BuildContext context, String title, {List<Widget> actions = const []}) {
-  return AppBar(title: Text(title), actions: [...actions, const LangButton(), const BellButton()]);
+PreferredSizeWidget kAppBar(BuildContext context, String title, {List<Widget> actions = const [], bool showLogo = false}) {
+  return AppBar(
+    title: showLogo
+        ? Row(mainAxisSize: MainAxisSize.min, children: [const BrandMark(size: 36), const SizedBox(width: 10), Text(title)])
+        : Text(title),
+    actions: [...actions, const LangButton(), const BellButton()],
+  );
 }
 
 class LangButton extends StatelessWidget {

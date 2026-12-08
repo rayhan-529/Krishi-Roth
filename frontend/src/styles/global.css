@@ -188,6 +188,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
 }
 
+.brand-logo {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
 .brand strong { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.01em; }
 
 .top-nav { display: none; }
